@@ -9,7 +9,22 @@
 **Receive API function signature:** 
 * Return value with status on parameter line with pointer or reference
 * Return status with value on parameter line with pointer or reference
-* Return something like std::optional (implement with placement new optimization) with implicit type casting to target type
+* Return something like std::optional (implement with placement new optimization) with implicit type casting to target type.
+* Proposed syntax with optional-like behaviour using implicit casting and template function automatic type deduction
+```c++
+virtual void process(void) override {
+    
+    // Reading input ports
+    auto lhs_input = inputs[lhs].receive<mflow::number>();
+    auto rhs_input = inputs[rhs].receive<mflow::number>();
+    
+    // Checking for errors
+    if(!lhs_input || !rhs_input) return;
+    
+    // Creating output
+    outputs[out].send(lhs_input + rhs_input);
+}
+```
 
 **Component blocked on port read, then shut down:** There is only one port reader, the component that owns the input port. Use the task handle that is running the reader to send a task notification after data is put into the queue. The reader function can check if data is ready in the queue. If not, it waits for a notification. When it receives a notification, it checks if it was for queue data ready or shutdown signal. This mechanism can be used for waiting on multiple input ports as well.
 
