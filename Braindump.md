@@ -1,5 +1,7 @@
 # Braindump
 
+**Component creation:** Use factory pattern in the runtime. Can use compile time string hashing for type registration and lookup. Stack size could be a common creation parameter. TODO: how to pass input port queue capacity parameters? 
+
 **Component blocked on port read, then shut down:** There is only one port reader, the component that owns the input port. Use the task handle that is running the reader to send a task notification after data is put into the queue. The reader function can check if data is ready in the queue. If not, it waits for a notification. When it receives a notification, it checks if it was for queue data ready or shutdown signal. 
 
 **Component blocked on port write, then shut down:** Queue writes can not be interrupted, use writes with a predefined timeout. If the write succeeds without the timeout expiring, all good. Otherwise check if the target port is still valid. When the owner component of the target input port shuts down, it can flag the queue as closed, at this point, the queue is kept alive by output ports referring to it (eg. with shared_ptr and weak_ptr). 
