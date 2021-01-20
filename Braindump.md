@@ -2,6 +2,10 @@
 
 **Component creation:** Use factory pattern in the runtime. Can use compile time string hashing for type registration and lookup. Stack size could be a common creation parameter. TODO: how to pass input port queue capacity parameters? 
 
+**Generic components:** Arithmetic operations that are meaningful on multiple data types should not require multiple components for all those datatypes. Most of the time when multiple datatypes can be interpreted, we would use a union with a type identifier field. Such components could also do the same. We could create a generic Numeric class as a union with integral and floating point members, defining the proper set of operator overloads and conversions. Concrete types could be queried from the representation after a preceeding check.
+
+**Type safety:** Could be implemented with compile time hashing of types which are stored by created ports. Type safety could be checked on connecting ports (always) or reading/writing (when enabled, release builds may exclude the checks - standard NDEBUG macro?)
+
 **Component blocked on port read, then shut down:** There is only one port reader, the component that owns the input port. Use the task handle that is running the reader to send a task notification after data is put into the queue. The reader function can check if data is ready in the queue. If not, it waits for a notification. When it receives a notification, it checks if it was for queue data ready or shutdown signal. This mechanism can be used for waiting on multiple input ports as well.
 
 **Component blocked on port write, then shut down:** Queue writes can not be interrupted, use writes with a predefined timeout. If the write succeeds without the timeout expiring, all good. Otherwise check if the target port is still valid. When the owner component of the target input port shuts down, it can flag the queue as closed, at this point, the queue is kept alive by output ports referring to it (eg. with shared_ptr and weak_ptr). 
@@ -19,5 +23,3 @@
 **Deadlock:** There is no explicit locking or waiting while holding a lock, deadlock can only occur in cycles, which is easily detectable from the dataflow graph. 
 
 **Livelock:** Not providing API for timeouts when reading or sending, there is no backing off, so no livelock.
-
-
