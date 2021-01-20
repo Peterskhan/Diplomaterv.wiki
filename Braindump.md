@@ -1,18 +1,21 @@
 # Braindump
 
-**Component blocked on port read, then shut down:** 
+**Component blocked on port read, then shut down:** There is only one port reader, the component that owns the input port. Use the task handle that is running the reader to send a task notification after data is put into the queue. The reader function can check if data is ready in the queue. If not, it waits for a notification. When it receives a notification, it checks if it was for queue data ready or shutdown signal. 
 
-**Component blocked on port write, then shut down:**
+**Component blocked on port write, then shut down:** Queue writes can not be interrupted, use writes with a predefined timeout. If the write succeeds without the timeout expiring, all good. Otherwise check if the target port is still valid. When the owner component of the target input port shuts down, it can flag the queue as closed, at this point, the queue is kept alive by output ports referring to it (eg. with shared_ptr and weak_ptr). 
 
-**Race conditions:**
+**Race conditions:** Ideally, if the programmer does not introduce global variables, there should not be any race conditions on shared resources. These resources should be put into components, and this should be responsible for acting on it. The queue mechanism guarantees sequential processing. 
 
-**Mutual exclusion of shared resource:**
+**Mutual exclusion of shared resource:** See Race Conditions.
 
-**Thread contention for a lot of processes:**
+**Blocking "calls" on resource-like components:** Resource like components (eg. UART, I2C, file) should provide a command structure for access (eg. I2C command queue). The command structure could contain a synchronisation primitive like an initially locked semaphore which is released when the resource component finishes the operation. The "caller" component can continue it's execution after sending the command asynchronously, until it can't proceed. At this point it can block on the semaphore handle it sent to the resource component along with the commands. If multiple actions can be queued as commands in a single request, ownership of the dynamic part of the command data is transferred to the command target component, which is responsible for releasing resources. The command structure can use the RAII idiom and deallocate the semaphore when done. TODO: Who owns what in this case? What is the best option?
 
-**Priority inversion:**
+**Thread contention for a lot of processes:** Contention because of context switching only occurs between threads ready to execute. In a flow-based approach most of the components run until they have no data remaining to process, then block. Assuming that a component can finish processing all the available inputs in it's time slice (when using preemptive scheduling) it will block until it is fed with data again. In most cases it should be a lot of data, because the feeding component also ran for multiple invocations. 
 
-**Deadlock:**
+**Priority inversion:** Ideally no mutual exclusion happens manually in the system, so a traditional priority inversion scenario is not likely. The only blocking action is reading from or writing to port queues. Assuming that the highest priority task gets woken when a queue slot gets writeable, no lower priority task can block it from doing so. 
 
-**Livelock:**
+**Deadlock:** There is no explicit locking or waiting while holding a lock, deadlock can only occur in cycles, which is easily detectable from the dataflow graph. 
+
+**Livelock:** Not providing API for timeouts when reading or sending, there is no backing off, so no livelock.
+
 
