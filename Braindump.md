@@ -1,5 +1,11 @@
 # Braindump
 
+**Runtime commands:** Could use Google Protobuf for message format between the client and the runtime "server" on the microcontroller. Utilizing code generation, creation of components could also use Protobuf messages instead of a fixed format dumb version (need to investigate). Question: How to generate Protobuf description for components (need a Component interface modelling format)?  
+
+**RTOS features:** Could define an RTOS abstraction layer for making ports to a specific RTOS easier. Standard features include: Thread/Task, Queue, Semaphore, Mutex (?), Timer (?) and timing utilities (tick count, etc). https://cypresssemiconductorco.github.io/abstraction-rtos/html/modules.html
+
+**Implementation layers:** Generic layer for Components, Ports and communication which builds upon the RTOS abstraction layer, and should not need to be modified. RTOS abstraction layer which needs to be implemented on a per RTOS basis. Additionally, the runtime "server" will need a platform specific layer/module (ideally plug-and-play, attached in the generated code), which handles platform specific functionality required by the runtime (eg. serial communication, stdin/stdout redirection to UART or other target).
+
 **Component creation:** Use factory pattern in the runtime. Can use compile time string hashing for type registration and lookup. Stack size could be a common creation parameter. TODO: how to pass input port queue capacity parameters? 
 
 **Generic components:** Arithmetic operations that are meaningful on multiple data types should not require multiple components for all those datatypes. Most of the time when multiple datatypes can be interpreted, we would use a union with a type identifier field. Such components could also do the same. We could create a generic Numeric class as a union with integral and floating point members, defining the proper set of operator overloads and conversions. Concrete types could be queried from the representation after a preceeding check.
