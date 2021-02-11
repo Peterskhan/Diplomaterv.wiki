@@ -14,9 +14,9 @@
 
 **Type safety:** Could be implemented with compile time hashing of types which are stored by created ports. Type safety could be checked on connecting ports (always) or reading/writing (when enabled, release builds may exclude the checks - standard NDEBUG macro?)
 
+**Port registration:** Currently ports are created at the constructor by calls to the input and output port containers. This is necessary so that the runtime can have access to them dynamically. This is not necessarily the best option, it is good for the runtime but not so elegant for offline programming. Instead the input and output port containers may just refer to the components already being members of the Component, which get visible to the runtime by a simple registration process. It helps with type safety when doing offline FBP programming.
+
 **Receive API function signature:** 
-* Return value with status on parameter line with pointer or reference
-* Return status with value on parameter line with pointer or reference
 * Return something like std::optional (implement with placement new optimization) with implicit type casting to target type.
 * Proposed syntax with optional-like behaviour using implicit casting and template function automatic type deduction
 ```c++
@@ -43,6 +43,9 @@ virtual void process(void) override {
 **Mutual exclusion of shared resource:** See Race Conditions.
 
 **Blocking "calls" on resource-like components:** Resource like components (eg. UART, I2C, file) should provide a command structure for access (eg. I2C command queue). The command structure could contain a synchronisation primitive like an initially locked semaphore which is released when the resource component finishes the operation. The "caller" component can continue it's execution after sending the command asynchronously, until it can't proceed. At this point it can block on the semaphore handle it sent to the resource component along with the commands. If multiple actions can be queued as commands in a single request, ownership of the dynamic part of the command data is transferred to the command target component, which is responsible for releasing resources. The command structure can use the RAII idiom and deallocate the semaphore when done. TODO: Who owns what in this case? What is the best option?
+
+**Synchronous ports:**
+Just like the previous section, maybe it would be great to include a dedicated functionality for "function calls" to other components. It could be modeled with two ports easily, but it could be provided as an off-the-shelf facility.
 
 **Thread contention for a lot of processes:** Contention because of context switching only occurs between threads ready to execute. In a flow-based approach most of the components run until they have no data remaining to process, then block. Assuming that a component can finish processing all the available inputs in it's time slice (when using preemptive scheduling) it will block until it is fed with data again. In most cases it should be a lot of data, because the feeding component also ran for multiple invocations. 
 
