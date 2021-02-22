@@ -1,6 +1,7 @@
 # Braindump
 
 ***INFO: FreeRTOS proof-of-concept implementation is available [here](https://github.com/Peterskhan/Diplomaterv), running on an ESP32.***
+***CHECK:*** Ptolemy II for messaging format and Actor model.
 
 **Runtime commands:** Could use Google Protobuf for message format between the client and the runtime "server" on the microcontroller. Utilizing code generation, creation of components could also use Protobuf messages instead of a fixed format dumb version (need to investigate). Question: How to generate Protobuf description for components (need a Component interface modelling format)?  
 
