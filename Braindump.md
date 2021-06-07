@@ -4,6 +4,36 @@
 
 ***CHECK:*** Ptolemy II for messaging format and Actor model.
 
+***Dynamic message pool allocator:***
+```c++
+template <class Type>
+class StackedPoolAllocator {
+public:
+    
+    StackedPoolAllocator() {
+        m_cntr.store(100);
+        for(uint8_t i = 0; i < 100; i++) {
+            m_slots[i] = &m_pool[i];
+            m_pool[i] = 0;
+        }
+    }
+    
+    Type* allocate(void) {
+        uint8_t index = m_cntr--;
+        return index < 0 ? nullptr : m_slots[index];
+    }
+    
+    void deallocate(Type* ptr) {
+        m_slots[m_cntr++] = ptr;
+    }
+    
+private:
+    Type                m_pool[100];
+    Type*               m_slots[100];
+    std::atomic_int     m_cntr;
+};
+```
+
 **Runtime commands:** Could use Google Protobuf for message format between the client and the runtime "server" on the microcontroller. Utilizing code generation, creation of components could also use Protobuf messages instead of a fixed format dumb version (need to investigate). Question: How to generate Protobuf description for components (need a Component interface modelling format)?  
 
 **RTOS features:** Could define an RTOS abstraction layer for making ports to a specific RTOS easier. Standard features include: Thread/Task, Queue, Semaphore, Mutex (?), Timer (?) and timing utilities (tick count, etc). https://cypresssemiconductorco.github.io/abstraction-rtos/html/modules.html
