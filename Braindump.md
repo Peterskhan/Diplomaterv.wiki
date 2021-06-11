@@ -33,6 +33,7 @@ private:
     std::atomic_int     m_cntr;
 };
 ```
+***Alternative message pool with lockfree:*** https://github.com/cameron314/concurrentqueue
 
 **Runtime commands:** Could use Google Protobuf for message format between the client and the runtime "server" on the microcontroller. Utilizing code generation, creation of components could also use Protobuf messages instead of a fixed format dumb version (need to investigate). Question: How to generate Protobuf description for components (need a Component interface modelling format)?  
 
