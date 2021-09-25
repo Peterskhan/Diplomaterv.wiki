@@ -1,5 +1,9 @@
 # Braindump
 
+Concurrent Fixed-Size Allocation and Free in Constant Time
+Guy E. Blelloch and Yuanhao Wei
+https://arxiv.org/pdf/2008.04296.pdf - https://www.youtube.com/watch?v=AlHyL7quN5g
+
 ***INFO: FreeRTOS proof-of-concept implementation is available [here](https://github.com/Peterskhan/Diplomaterv), running on an ESP32.***
 
 ***CHECK:*** Ptolemy II for messaging format and Actor model.
